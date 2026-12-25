@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A/B Hook Tester for Product Videos — Chibi Tỉnh Bơ</title>
+<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:auto;padding:20px;background:#fff8ec;color:#222}input,textarea,select,button{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}button{background:#111;color:#fff;font-weight:700;cursor:pointer}.card{background:#fff;border:1px solid #eee;border-radius:16px;padding:16px;margin:14px 0;white-space:pre-wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}a{color:#b45309}</style></head>
+<body><h1>🧪 A/B Hook Tester for Product Videos</h1>
+<p>Free tool by <b>Chibi Tỉnh Bơ</b>. Same product, three different first-2-second hooks — score them, post them, log views, keep the winner. Runs 100% in your browser; nothing is uploaded.</p>
+<label>Product</label><input id="p" value="iced coffee tumbler">
+<label>Main benefit</label><input id="b" value="keeps ice cold for 12 hours">
+<label>Customer pain</label><input id="pain" value="your drink gets warm and watery by noon">
+<label>Offer / price</label><input id="o" value="20% off today">
+<label>Style</label><select id="s"><option>Deadpan chibi comedy</option><option>Before / after</option><option>UGC unboxing</option><option>Problem → product in motion</option></select>
+<button onclick="gen()">Generate 3 hooks + shot plan</button>
+<div id="out"></div>
+<h2>Log results (saved in this browser)</h2>
+<div class="grid"><div><label>Hook A views / orders</label><input id="ra" placeholder="1200 / 3"></div>
+<div><label>Hook B views / orders</label><input id="rb" placeholder="800 / 5"></div></div>
+<label>Hook C views / orders</label><input id="rc" placeholder="2000 / 2">
+<button onclick="save()">Save + pick winner by orders per 1,000 views</button><div id="win" class="card">No results yet.</div>
+<div class="card"><b>Want it made for you?</b>
+Trial product video <b>$4</b> — longer than 8s, 9:16, captions, 1 revision.
+Design <b>$5</b> (banner / ad image) · 5 designs $10.
+Samples: <a href="https://youtube.com/@chibitinhbo">youtube.com/@chibitinhbo</a>
+DM: <a href="https://x.com/Johnsonjaebamy">x.com/Johnsonjaebamy</a>
+Free tools: <a href="https://jandj-glitch.github.io/chibi-shop-studio/">Chibi Shop Studio</a></div>
+<p><small>Original code for Chibi Tỉnh Bơ; no third-party code, fonts, music or stock assets. Only use product photos you own or may use. Label AI-generated video where the platform requires it.</small></p>
+<script>
+const $=id=>document.getElementById(id);
+function score(h){let n=50;if(h.length<70)n+=15;if(/\?|stop|wait|nobody|still/i.test(h))n+=15;if(/\d/.test(h))n+=10;if(h.split(' ').length<=12)n+=10;return Math.min(n,98)}
+function gen(){const p=$('p').value,b=$('b').value,pain=$('pain').value,o=$('o').value,s=$('s').value;
+const hooks=[`Still dealing with this? ${pain}.`,`Wait — this ${p} ${b}.`,`Nobody told me a ${p} could do this.`];
+let t=`STYLE: ${s}\n\n`;
+hooks.forEach((h,i)=>{t+=`HOOK ${'ABC'[i]} (score ${score(h)}/100): "${h}"\n0-2s: ${h} — product already in frame, big captions.\n2-6s: Show, don't tell: ${b}.\n6-10s: Close-up of label/logo, product in motion.\n10-15s: "${o}" + clear CTA. End frame loops to hook.\n\n`});
+t+=`POSTING PLAN: post A/B/C on different days, same caption except hook line. Keep the winner, remake it with a new offer.`;
+$('out').innerHTML='<div class="card"></div>';$('out').firstChild.textContent=t;}
+function parse(v){const m=v.match(/([\d,.]+)\D+([\d,.]+)/);if(!m)return null;const views=+m[1].replace(/,/g,''),orders=+m[2].replace(/,/g,'');return views?{views,orders,rate:orders/views*1000}:null}
+function save(){const r={a:$('ra').value,b:$('rb').value,c:$('rc').value};localStorage.setItem('abhook',JSON.stringify(r));
+const rows=[['A',parse(r.a)],['B',parse(r.b)],['C',parse(r.c)]].filter(x=>x[1]);
+$('win').textContent=rows.length?('Winner: Hook '+rows.sort((x,y)=>y[1].rate-x[1].rate)[0][0]+' — '+rows[0][1].rate.toFixed(2)+' orders / 1,000 views. Remake this hook first.'):'Enter views / orders like 1200 / 3.';}
+try{const r=JSON.parse(localStorage.getItem('abhook')||'{}');$('ra').value=r.a||'';$('rb').value=r.b||'';$('rc').value=r.c||''}catch(e){}
+gen();
+</script></body></html>
